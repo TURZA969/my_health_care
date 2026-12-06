@@ -7,6 +7,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 import 'invoice_lab_test.dart'
     show BookingApprovalListener, showLabBookingConfirmationDialog, LabInvoiceService;
+import 'discount_calculator.dart';
 
 // ─────────────────────────────────────────────
 // FIRESTORE COLLECTIONS GUIDE (create manually)
@@ -673,26 +674,7 @@ class _LabTestScreenState extends State<LabTestScreen> {
 
   // Computes the taka discount for the currently applied voucher against
   // a given fee, honouring flat/percent type and the maxDiscountAmount cap.
-  int _calculateDiscount(int fee) {
-    if (appliedVoucher == null) return 0;
-    final discountType =
-        (appliedVoucher!['discountType'] ?? 'flat').toString();
-    final discountValue =
-        ((appliedVoucher!['discountValue'] ?? 0) as num).toInt();
-    final maxDiscount =
-        ((appliedVoucher!['maxDiscountAmount'] ?? discountValue) as num)
-            .toInt();
-
-    int discount;
-    if (discountType == 'percent') {
-      discount = ((fee * discountValue) / 100).round();
-    } else {
-      discount = discountValue;
-    }
-    if (discount > maxDiscount) discount = maxDiscount;
-    if (discount > fee) discount = fee;
-    return discount;
-  }
+  int _calculateDiscount(int fee) => calculateDiscount(fee, appliedVoucher);
 
   String? _phoneError(String phone) {
     if (phone.trim().isEmpty) return null;

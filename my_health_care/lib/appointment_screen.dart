@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 import 'invoice_appoinment.dart';
+import 'discount_calculator.dart';
 
 class AppointmentScreen extends StatefulWidget {
   const AppointmentScreen({super.key});
@@ -547,26 +548,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
 
   // Computes the taka discount for the currently applied voucher against
   // a given fee, honouring flat/percent type and the maxDiscountAmount cap.
-  int _calculateDiscount(int fee) {
-    if (appliedVoucher == null) return 0;
-    final discountType =
-        (appliedVoucher!['discountType'] ?? 'flat').toString();
-    final discountValue =
-        ((appliedVoucher!['discountValue'] ?? 0) as num).toInt();
-    final maxDiscount =
-        ((appliedVoucher!['maxDiscountAmount'] ?? discountValue) as num)
-            .toInt();
-
-    int discount;
-    if (discountType == 'percent') {
-      discount = ((fee * discountValue) / 100).round();
-    } else {
-      discount = discountValue;
-    }
-    if (discount > maxDiscount) discount = maxDiscount;
-    if (discount > fee) discount = fee;
-    return discount;
-  }
+  int _calculateDiscount(int fee) => calculateDiscount(fee, appliedVoucher);
 
   @override
   Widget build(BuildContext context) {
